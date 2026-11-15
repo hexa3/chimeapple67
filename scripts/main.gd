@@ -8,6 +8,10 @@ func _ready():
 	pass
 
 func _process(delta):
+	velocity_y += 1400 * delta
+	y += velocity_y * delta
+	if y > 700:
+		velocity_y = -720
 	queue_redraw()
 
 func _draw():
