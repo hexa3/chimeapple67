@@ -12,6 +12,7 @@ var lava_y = 900
 var lives = 3
 var state = 0
 var high_score = 0
+var enemies = []
 
 func _ready():
 	camera = Camera2D.new()
@@ -27,6 +28,7 @@ func reset():
 	lava_y = 900
 	cam_top = 0
 	platforms.clear()
+	enemies.clear()
 	platforms.append({"x": 0, "y": 700, "w": 480, "kind": "normal", "dir": 0})
 	for i in 8:
 		make_platform(0, 650 - i * 90)
@@ -45,7 +47,10 @@ func make_platform(px, py):
 		direction = 70
 		if randf() < 0.5:
 			direction = -70
-	platforms.append({"x": randf_range(0, 380), "y": py, "w": 100, "kind": kind, "dir": direction})
+	var plat_x = randf_range(0, 380)
+	platforms.append({"x": plat_x, "y": py, "w": 100, "kind": kind, "dir": direction})
+	if score > 300 and kind == "normal" and randf() < 0.15:
+		enemies.append({"x": plat_x + 50, "y": py - 60, "dir": 1})
 
 func _input(event):
 	if state == 0:
@@ -104,6 +109,13 @@ func _process(delta):
 	for p in platforms.duplicate():
 		if p["y"] > cam_top + 900:
 			platforms.erase(p)
+	for e in enemies:
+		e["x"] += e["dir"] * 60 * delta
+		if e["x"] < 20 or e["x"] > 460:
+			e["dir"] = -e["dir"]
+	for e in enemies.duplicate():
+		if e["y"] > cam_top + 900:
+			enemies.erase(e)
 	queue_redraw()
 
 func _draw():
@@ -117,6 +129,8 @@ func _draw():
 		if p["kind"] == "spring":
 			col = Color(1.0, 0.9, 0.2)
 		draw_rect(Rect2(p["x"], p["y"], p["w"], 10), col)
+	for e in enemies:
+		draw_circle(Vector2(e["x"], e["y"]), 15, Color.PURPLE)
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
