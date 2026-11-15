@@ -16,7 +16,14 @@ func _ready():
 	add_child(camera)
 	platforms.append({"x": 0, "y": 700, "w": 480, "kind": "normal", "dir": 0})
 	for i in 8:
-		platforms.append({"x": randf_range(0, 380), "y": 650 - i * 90, "w": 100, "kind": "normal", "dir": 0})
+		var kind = "normal"
+		var direction = 0
+		if randf() < 0.2:
+			kind = "moving"
+			direction = 70
+			if randf() < 0.5:
+				direction = -70
+		platforms.append({"x": randf_range(0, 380), "y": 650 - i * 90, "w": 100, "kind": kind, "dir": direction})
 	next_y = 650 - 8 * 90
 
 func _process(delta):
@@ -45,9 +52,21 @@ func _process(delta):
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
 		next_y -= randf_range(65, 100)
-		platforms.append({"x": randf_range(0, 380), "y": next_y, "w": 100, "kind": "normal", "dir": 0})
+		var kind = "normal"
+		var direction = 0
+		if randf() < 0.2:
+			kind = "moving"
+			direction = 70
+			if randf() < 0.5:
+				direction = -70
+		platforms.append({"x": randf_range(0, 380), "y": next_y, "w": 100, "kind": kind, "dir": direction})
 	lava_y -= 45 * delta
 	score = max(score, int((700 - y) / 10))
+	for p in platforms:
+		if p["kind"] == "moving":
+			p["x"] += p["dir"] * delta
+			if p["x"] < 0 or p["x"] + p["w"] > 480:
+				p["dir"] = -p["dir"]
 	for p in platforms:
 		if p["y"] > cam_top + 900:
 			platforms.erase(p)
@@ -56,7 +75,10 @@ func _process(delta):
 func _draw():
 	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
 	for p in platforms:
-		draw_rect(Rect2(p["x"], p["y"], p["w"], 10), Color.WHITE)
+		var col = Color.WHITE
+		if p["kind"] == "moving":
+			col = Color(0.6, 0.85, 1.0)
+		draw_rect(Rect2(p["x"], p["y"], p["w"], 10), col)
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
