@@ -23,6 +23,8 @@ func _ready():
 			direction = 70
 			if randf() < 0.5:
 				direction = -70
+		if randf() < 0.15:
+			kind = "breaking"
 		platforms.append({"x": randf_range(0, 380), "y": 650 - i * 90, "w": 100, "kind": kind, "dir": direction})
 	next_y = 650 - 8 * 90
 
@@ -40,6 +42,8 @@ func _process(delta):
 	for p in platforms:
 		if velocity_y > 0 and old_y <= p["y"] and y >= p["y"] and x > p["x"] and x < p["x"] + p["w"]:
 			velocity_y = -720
+			if p["kind"] == "breaking":
+				platforms.erase(p)
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
 		x -= 330 * delta
 	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
@@ -59,6 +63,8 @@ func _process(delta):
 			direction = 70
 			if randf() < 0.5:
 				direction = -70
+		if randf() < 0.15:
+			kind = "breaking"
 		platforms.append({"x": randf_range(0, 380), "y": next_y, "w": 100, "kind": kind, "dir": direction})
 	lava_y -= 45 * delta
 	score = max(score, int((700 - y) / 10))
@@ -78,6 +84,8 @@ func _draw():
 		var col = Color.WHITE
 		if p["kind"] == "moving":
 			col = Color(0.6, 0.85, 1.0)
+		if p["kind"] == "breaking":
+			col = Color(1.0, 0.5, 0.5)
 		draw_rect(Rect2(p["x"], p["y"], p["w"], 10), col)
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
