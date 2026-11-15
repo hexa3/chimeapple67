@@ -24,6 +24,7 @@ func reset():
 	player.position.x = 240
 	player.position.y = 300
 	player.velocity_y = 0
+	player.old_y = 300
 	score = 0
 	lives = 3
 	invincible_time = 0
@@ -71,13 +72,12 @@ func _input(event):
 			state = 1
 
 func _process(delta):
+	player.active = state == 1
 	if state != 1:
 		queue_redraw()
 		return
 	invincible_time = max(0, invincible_time - delta)
-	player.velocity_y += 1400 * delta
-	var old_y = player.position.y
-	player.position.y += player.velocity_y * delta
+	var old_y = player.old_y
 	if player.position.y + 14 > lava_y:
 		if invincible_time > 0:
 			player.position.y = lava_y - 16
