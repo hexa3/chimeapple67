@@ -168,6 +168,7 @@ func check_lava():
 			lives -= 1
 			if lives <= 0:
 				game_over()
+				return
 			player.position.y = lava.position.y - Constants.PLAYER_RADIUS - 2
 			player.velocity_y = -1350
 			lava.position.y = player.position.y + 520
