@@ -116,6 +116,13 @@ func _process(delta):
 	for e in enemies.duplicate():
 		if e["y"] > cam_top + 900:
 			enemies.erase(e)
+	for e in enemies:
+		if Vector2(x, y).distance_to(Vector2(e["x"], e["y"])) < 29:
+			lives -= 1
+			velocity_y = -500
+			if lives <= 0:
+				state = 2
+				high_score = max(high_score, score)
 	queue_redraw()
 
 func _draw():
