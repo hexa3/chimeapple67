@@ -55,6 +55,10 @@ func reset():
 	hud.set_score(0)
 	hud.set_lives(3)
 
+func game_over():
+	state = 2
+	high_score = max(high_score, score)
+
 func difficulty():
 	return clamp(score / 4000.0, 0, 1)
 
@@ -123,8 +127,7 @@ func _process(delta):
 		else:
 			lives -= 1
 			if lives <= 0:
-				state = 2
-				high_score = max(high_score, score)
+				game_over()
 			player.position.y = lava.position.y - 16
 			player.velocity_y = -1350
 			lava.position.y = player.position.y + 520
@@ -157,8 +160,7 @@ func _process(delta):
 				invincible_time = 1.5
 				player.velocity_y = -500
 				if lives <= 0:
-					state = 2
-					high_score = max(high_score, score)
+					game_over()
 	hud.set_score(score)
 	hud.set_lives(lives)
 	player.visible = state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0)
