@@ -32,14 +32,14 @@ func _process(delta):
 				velocity_y = Constants.SPRING
 			landed.emit(p)
 			break
+	var move = 0.0
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
-		position.x -= Constants.MOVE_SPEED * delta
+		move -= 1
 	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
-		position.x += Constants.MOVE_SPEED * delta
-	if position.x > Constants.WIDTH:
-		position.x = 0
-	if position.x < 0:
-		position.x = Constants.WIDTH
+		move += 1
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		move = clamp((get_global_mouse_position().x - global_position.x) / 25.0, -1.0, 1.0)
+	position.x = fposmod(position.x + move * Constants.MOVE_SPEED * delta, Constants.WIDTH)
 
 func _draw():
 	var size = 256 * 0.148
