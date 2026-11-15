@@ -99,14 +99,6 @@ func _process(delta):
 			if p["kind"] == "breaking":
 				platforms.erase(p)
 				break
-	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
-		player.position.x -= 330 * delta
-	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
-		player.position.x += 330 * delta
-	if player.position.x > 480:
-		player.position.x = 0
-	if player.position.x < 0:
-		player.position.x = 480
 	cam_top = min(cam_top, player.position.y - 320)
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
