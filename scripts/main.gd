@@ -1,6 +1,7 @@
 extends Node2D
 
 const Constants = preload("res://scripts/constants.gd")
+const Background = preload("res://scripts/background.gd")
 const Platform = preload("res://scripts/platform.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Hud = preload("res://scripts/hud.gd")
@@ -8,6 +9,7 @@ const Lava = preload("res://scripts/lava.gd")
 
 var platforms = []
 var camera
+var background
 var player
 var cam_top = 0
 var next_y = 650
@@ -23,6 +25,8 @@ var next_life = 1000
 var shake = 0.0
 
 func _ready():
+	background = Background.new()
+	add_child(background)
 	camera = Camera2D.new()
 	add_child(camera)
 	lava = Lava.new()
@@ -135,8 +139,10 @@ func _process(delta):
 	player.active = state == 1
 	shake = max(0, shake - delta * 30)
 	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake
+	background.cam_top = cam_top
+	background.score = score
+	background.queue_redraw()
 	if state != 1:
-		queue_redraw()
 		return
 	invincible_time = max(0, invincible_time - delta)
 	check_lava()
@@ -158,7 +164,6 @@ func _process(delta):
 	hud.set_lives(lives)
 	player.rot_level = clamp(3 - lives, 0, 2)
 	player.visible = state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0)
-	queue_redraw()
 
 func check_lava():
 	if player.position.y + Constants.PLAYER_RADIUS > lava.position.y:
@@ -206,7 +211,3 @@ func check_enemies():
 				shake = 8
 				if lives <= 0:
 					game_over()
-
-func _draw():
-	var t = clamp(score / 3000.0, 0, 1)
-	draw_rect(Rect2(0, cam_top - 20, Constants.WIDTH, 840), Color(0.05, 0.1, 0.08).lerp(Color(0.1, 0.09, 0.2), t))
