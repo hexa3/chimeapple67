@@ -12,6 +12,8 @@ func _process(delta):
 	y += velocity_y * delta
 	if y > 700:
 		velocity_y = -720
+	if velocity_y > 0 and y > 500 and y < 510 and x > 100 and x < 200:
+		velocity_y = -720
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
 		x -= 330 * delta
 	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
@@ -24,4 +26,5 @@ func _process(delta):
 
 func _draw():
 	draw_rect(Rect2(0, 0, 480, 800), Color(0.05, 0.1, 0.08))
+	draw_rect(Rect2(100, 500, 100, 10), Color.WHITE)
 	draw_circle(Vector2(x, y), 14, Color.RED)
