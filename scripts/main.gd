@@ -13,6 +13,7 @@ var lives = 3
 var state = 0
 var high_score = 0
 var enemies = []
+var invincible_time = 0.0
 
 func _ready():
 	camera = Camera2D.new()
@@ -25,6 +26,7 @@ func reset():
 	velocity_y = 0
 	score = 0
 	lives = 3
+	invincible_time = 0
 	lava_y = 900
 	cam_top = 0
 	platforms.clear()
@@ -67,17 +69,23 @@ func _process(delta):
 	if state != 1:
 		queue_redraw()
 		return
+	invincible_time = max(0, invincible_time - delta)
 	velocity_y += 1400 * delta
 	var old_y = y
 	y += velocity_y * delta
 	if y + 14 > lava_y:
-		lives -= 1
-		if lives <= 0:
-			state = 2
-			high_score = max(high_score, score)
-		y = lava_y - 16
-		velocity_y = -1350
-		lava_y = y + 520
+		if invincible_time > 0:
+			y = lava_y - 16
+			velocity_y = -900
+		else:
+			lives -= 1
+			if lives <= 0:
+				state = 2
+				high_score = max(high_score, score)
+			y = lava_y - 16
+			velocity_y = -1350
+			lava_y = y + 520
+			invincible_time = 1.8
 	for p in platforms:
 		if velocity_y > 0 and old_y <= p["y"] and y >= p["y"] and x > p["x"] and x < p["x"] + p["w"]:
 			velocity_y = -720
@@ -118,11 +126,18 @@ func _process(delta):
 			enemies.erase(e)
 	for e in enemies:
 		if Vector2(x, y).distance_to(Vector2(e["x"], e["y"])) < 29:
-			lives -= 1
-			velocity_y = -500
-			if lives <= 0:
-				state = 2
-				high_score = max(high_score, score)
+			if velocity_y > 100 and y < e["y"] - 4:
+				enemies.erase(e)
+				velocity_y = -920
+				score += 200
+				break
+			elif invincible_time <= 0:
+				lives -= 1
+				invincible_time = 1.5
+				velocity_y = -500
+				if lives <= 0:
+					state = 2
+					high_score = max(high_score, score)
 	queue_redraw()
 
 func _draw():
@@ -141,7 +156,7 @@ func _draw():
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-	if state != 2:
+	if state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0):
 		draw_circle(Vector2(x, y), 14, Color.RED)
 	if state == 0:
 		draw_string(ThemeDB.fallback_font, Vector2(90, cam_top + 300), "BOUNCE BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
