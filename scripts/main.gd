@@ -192,4 +192,5 @@ func _process(delta):
 	queue_redraw()
 
 func _draw():
-	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
+	var t = clamp(score / 3000.0, 0, 1)
+	draw_rect(Rect2(0, cam_top - 20, 480, 840), Color(0.05, 0.1, 0.08).lerp(Color(0.1, 0.09, 0.2), t))
