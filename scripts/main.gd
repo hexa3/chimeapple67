@@ -162,6 +162,7 @@ func _process(delta):
 		next_y -= randf_range(65, 100 + 70 * difficulty())
 		make_platform(next_y)
 	lava.position.y -= (45 + 40 * difficulty()) * delta
+	lava.position.y = min(lava.position.y, cam_top + Constants.HEIGHT + 120)
 	score = max(score, int((700 - player.position.y) / 10))
 	if score >= next_life:
 		next_life += 1000
