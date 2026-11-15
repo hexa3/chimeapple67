@@ -9,10 +9,11 @@ func _ready():
 
 func _process(delta):
 	velocity_y += 1400 * delta
+	var old_y = y
 	y += velocity_y * delta
 	if y > 700:
 		velocity_y = -720
-	if velocity_y > 0 and y > 500 and y < 510 and x > 100 and x < 200:
+	if velocity_y > 0 and old_y <= 500 and y >= 500 and x > 100 and x < 200:
 		velocity_y = -720
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
 		x -= 330 * delta
