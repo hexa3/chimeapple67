@@ -6,6 +6,7 @@ const Platform = preload("res://scripts/platform.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Hud = preload("res://scripts/hud.gd")
 const Lava = preload("res://scripts/lava.gd")
+const Sounds = preload("res://scripts/sounds.gd")
 
 var platforms = []
 var camera
@@ -16,6 +17,7 @@ var next_y = 650
 var score = 0
 var lava
 var hud
+var sounds
 var lives = 3
 var state = 0
 var high_score = 0
@@ -33,6 +35,8 @@ func _ready():
 	add_child(lava)
 	player = preload("res://scripts/player.gd").new()
 	add_child(player)
+	sounds = Sounds.new()
+	add_child(sounds)
 	hud = Hud.new()
 	add_child(hud)
 	player.platforms = platforms
@@ -68,12 +72,14 @@ func start_game():
 	state = 1
 	hud.show_playing()
 	hud.show_message("BOUNCE!")
+	sounds.play("start")
 
 func game_over():
 	state = 2
 	shake = 12
 	high_score = max(high_score, score)
 	hud.show_game_over(score, high_score)
+	sounds.play("game_over")
 
 func difficulty():
 	return clamp(score / 4000.0, 0, 1)
@@ -119,7 +125,11 @@ func add_enemy(ex, ey):
 func on_landed(p):
 	if p.kind == "spring":
 		shake = 3
+		sounds.play("spring")
+	else:
+		sounds.play("bounce", 0.06)
 	if p.kind == "breaking":
+		sounds.play("snap")
 		platforms.erase(p)
 		p.queue_free()
 
@@ -158,6 +168,7 @@ func _process(delta):
 		if lives < 5:
 			lives += 1
 			hud.show_message("+1 LIFE!")
+			sounds.play("life")
 	remove_old()
 	check_enemies()
 	hud.set_score(score)
@@ -170,6 +181,7 @@ func check_lava():
 		if invincible_time > 0:
 			player.position.y = lava.position.y - Constants.PLAYER_RADIUS - 2
 			player.velocity_y = -900
+			sounds.play("bounce")
 		else:
 			lives -= 1
 			if lives <= 0:
@@ -180,6 +192,7 @@ func check_lava():
 			lava.position.y = player.position.y + 520
 			invincible_time = 1.8
 			hud.show_message("BOUNCE BACK!")
+			sounds.play("bounce_back")
 			shake = 12
 
 func remove_old():
@@ -201,6 +214,7 @@ func check_enemies():
 				player.velocity_y = -920
 				score += 200
 				hud.show_message("STOMP! +200")
+				sounds.play("stomp")
 				shake = 5
 				break
 			elif invincible_time <= 0:
@@ -211,3 +225,5 @@ func check_enemies():
 				shake = 8
 				if lives <= 0:
 					game_over()
+				else:
+					sounds.play("hurt")
