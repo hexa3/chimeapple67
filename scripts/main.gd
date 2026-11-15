@@ -22,8 +22,8 @@ func _process(delta):
 	velocity_y += 1400 * delta
 	var old_y = y
 	y += velocity_y * delta
-	if y > 700:
-		velocity_y = -720
+	if y + 14 > lava_y:
+		get_tree().reload_current_scene()
 	for p in platforms:
 		if velocity_y > 0 and old_y <= p[1] and y >= p[1] and x > p[0] and x < p[0] + p[2]:
 			velocity_y = -720
