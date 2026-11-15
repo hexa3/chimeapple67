@@ -25,6 +25,7 @@ var enemies = []
 var invincible_time = 0.0
 var next_life = 1000
 var shake = 0.0
+var state_time = 0.0
 
 func _ready():
 	background = Background.new()
@@ -54,6 +55,7 @@ func reset():
 	next_life = 1000
 	lava.position.y = 900
 	cam_top = 0
+	camera.position = Vector2(Constants.WIDTH / 2, Constants.HEIGHT / 2)
 	for p in platforms:
 		p.queue_free()
 	for e in enemies:
@@ -71,12 +73,14 @@ func reset():
 func start_game():
 	reset()
 	state = 1
+	state_time = 0
 	hud.show_playing()
 	hud.show_message("BOUNCE!")
 	sounds.play("start")
 
 func game_over():
 	state = 2
+	state_time = 0
 	shake = 12
 	high_score = max(high_score, score)
 	hud.set_best(high_score)
@@ -136,19 +140,16 @@ func on_landed(p):
 		p.queue_free()
 
 func _input(event):
-	if state == 0:
-		if event is InputEventMouseButton and event.pressed:
-			start_game()
-		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
-			start_game()
-	elif state == 2:
-		if event is InputEventMouseButton and event.pressed:
-			start_game()
-		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
-			start_game()
+	if state == 1 or state_time <= 0.5:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		start_game()
+	if event.is_action_pressed("ui_accept"):
+		start_game()
 
 func _process(delta):
 	player.active = state == 1
+	state_time += delta
 	shake = max(0, shake - delta * 30)
 	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake
 	background.cam_top = cam_top

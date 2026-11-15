@@ -9,6 +9,7 @@ var title_stuff = []
 var over_stuff = []
 var over_score
 var over_best
+var over_hint
 var msg
 var msg_tween
 var msg_top = 160
@@ -24,14 +25,20 @@ func _ready():
 	lives_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(lives_box)
 	life_icon = make_life_icon()
-	title_stuff.append(big_label("BOUNCE BACK", 280, 44))
-	title_stuff.append(big_label("click or space to start", 350, 20))
-	over_stuff.append(big_label("GAME OVER", 280, 44))
-	over_score = big_label("", 350, 30)
-	over_best = big_label("", 395, 20)
+	title_stuff.append(make_dim(0.6))
+	title_stuff.append(centered("Chime's Apple", 225, 54, Color(1, 0.82, 0.4)))
+	title_stuff.append(centered("Never stop bouncing.", 305, 20, Color.WHITE))
+	title_stuff.append(centered("Fall in lava? You BOUNCE BACK higher.", 337, 18, Color(1, 0.62, 0)))
+	title_stuff.append(centered("Move: arrows / A D / drag mouse or finger", 420, 18, Color(0.82, 0.78, 0.68)))
+	title_stuff.append(centered("Click or press SPACE to start", 492, 24, Color.WHITE))
+	over_stuff.append(make_dim(0.65))
+	over_stuff.append(centered("YOU RAN OUT OF BOUNCES", 268, 30, Color(0.89, 0.24, 0.2)))
+	over_score = centered("", 318, 60, Color.WHITE)
+	over_best = centered("", 392, 22, Color(1, 0.82, 0.4))
+	over_hint = centered("Bounce back! Click or press SPACE", 478, 22, Color.WHITE)
 	over_stuff.append(over_score)
 	over_stuff.append(over_best)
-	over_stuff.append(big_label("click or space to play again", 440, 18))
+	over_stuff.append(over_hint)
 	msg = make_label("", 0, msg_top, 480, 40, Color(1, 0.85, 0.2), HORIZONTAL_ALIGNMENT_CENTER)
 	msg.modulate.a = 0
 	show_title()
@@ -52,8 +59,16 @@ func make_label(t, x, y, width, size, color, align):
 	add_child(l)
 	return l
 
-func big_label(t, y, size):
-	return make_label(t, 0, y, 480, size, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+func centered(t, y, size, color):
+	return make_label(t, 0, y, 480, size, color, HORIZONTAL_ALIGNMENT_CENTER)
+
+func make_dim(alpha):
+	var dim = ColorRect.new()
+	dim.color = Color(0, 0, 0, alpha)
+	dim.size = Vector2(480, 800)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	return dim
 
 func make_life_icon():
 	var grad = Gradient.new()
@@ -94,10 +109,13 @@ func show_playing():
 
 func show_game_over(s, best):
 	over_score.text = str(s) + " m"
-	over_best.text = "best " + str(best)
+	over_best.text = "BEST " + str(best) + " m"
 	msg.modulate.a = 0
 	for l in over_stuff:
 		l.visible = true
+	over_hint.visible = false
+	await get_tree().create_timer(0.5).timeout
+	over_hint.visible = true
 
 func set_score(s):
 	score_label.text = str(s) + " m"
