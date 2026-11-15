@@ -2,6 +2,7 @@ extends Node2D
 
 const Platform = preload("res://scripts/platform.gd")
 const Enemy = preload("res://scripts/enemy.gd")
+const Hud = preload("res://scripts/hud.gd")
 const Lava = preload("res://scripts/lava.gd")
 
 var platforms = []
@@ -11,6 +12,7 @@ var cam_top = 0
 var next_y = 650
 var score = 0
 var lava
+var hud
 var lives = 3
 var state = 0
 var high_score = 0
@@ -24,6 +26,8 @@ func _ready():
 	add_child(lava)
 	player = preload("res://scripts/player.gd").new()
 	add_child(player)
+	hud = Hud.new()
+	add_child(hud)
 	player.platforms = platforms
 	player.landed.connect(on_landed)
 	reset()
@@ -44,6 +48,8 @@ func reset():
 	for i in 8:
 		make_platform(0, 650 - i * 90)
 	next_y = 650 - 8 * 90
+	hud.set_score(0)
+	hud.set_lives(3)
 
 func difficulty():
 	return clamp(score / 4000.0, 0, 1)
@@ -149,13 +155,13 @@ func _process(delta):
 				if lives <= 0:
 					state = 2
 					high_score = max(high_score, score)
+	hud.set_score(score)
+	hud.set_lives(lives)
 	player.visible = state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0)
 	queue_redraw()
 
 func _draw():
 	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
-	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
-	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 	if state == 0:
 		draw_string(ThemeDB.fallback_font, Vector2(90, cam_top + 300), "BOUNCE BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
 		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 350), "click or space to start", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
