@@ -1,5 +1,7 @@
 extends Node2D
 
+const Platform = preload("res://scripts/platform.gd")
+
 var platforms = []
 var camera
 var player
@@ -32,7 +34,7 @@ func reset():
 	cam_top = 0
 	platforms.clear()
 	enemies.clear()
-	platforms.append({"x": 0, "y": 700, "w": 480, "kind": "normal", "dir": 0})
+	add_platform(0, 700, 480, "normal", 0)
 	for i in 8:
 		make_platform(0, 650 - i * 90)
 	next_y = 650 - 8 * 90
@@ -56,9 +58,18 @@ func make_platform(px, py):
 		if randf() < 0.5:
 			direction = -70
 	var plat_x = randf_range(0, 480 - width)
-	platforms.append({"x": plat_x, "y": py, "w": width, "kind": kind, "dir": direction})
+	add_platform(plat_x, py, width, kind, direction)
 	if score > 300 and kind == "normal" and randf() < 0.15 + 0.15 * diff:
 		enemies.append({"x": plat_x + width / 2, "y": py - 60, "dir": 1})
+
+func add_platform(px, py, width, kind, direction):
+	var p = Platform.new()
+	p.position = Vector2(px, py)
+	p.width = width
+	p.kind = kind
+	p.dir = direction
+	add_child(p)
+	platforms.append(p)
 
 func _input(event):
 	if state == 0:
@@ -92,12 +103,13 @@ func _process(delta):
 			lava_y = player.position.y + 520
 			invincible_time = 1.8
 	for p in platforms:
-		if player.velocity_y > 0 and old_y <= p["y"] and player.position.y >= p["y"] and player.position.x > p["x"] and player.position.x < p["x"] + p["w"]:
+		if player.velocity_y > 0 and old_y <= p.position.y and player.position.y >= p.position.y and player.position.x > p.position.x and player.position.x < p.position.x + p.width:
 			player.velocity_y = -720
-			if p["kind"] == "spring":
+			if p.kind == "spring":
 				player.velocity_y = -1150
-			if p["kind"] == "breaking":
+			if p.kind == "breaking":
 				platforms.erase(p)
+				p.queue_free()
 				break
 	cam_top = min(cam_top, player.position.y - 320)
 	camera.position = Vector2(240, cam_top + 400)
@@ -107,13 +119,14 @@ func _process(delta):
 	lava_y -= (45 + 40 * difficulty()) * delta
 	score = max(score, int((700 - player.position.y) / 10))
 	for p in platforms:
-		if p["kind"] == "moving":
-			p["x"] += p["dir"] * delta
-			if p["x"] < 0 or p["x"] + p["w"] > 480:
-				p["dir"] = -p["dir"]
+		if p.kind == "moving":
+			p.position.x += p.dir * delta
+			if p.position.x < 0 or p.position.x + p.width > 480:
+				p.dir = -p.dir
 	for p in platforms.duplicate():
-		if p["y"] > cam_top + 900:
+		if p.position.y > cam_top + 900:
 			platforms.erase(p)
+			p.queue_free()
 	for e in enemies:
 		e["x"] += e["dir"] * 60 * delta
 		if e["x"] < 20 or e["x"] > 460:
@@ -140,15 +153,6 @@ func _process(delta):
 
 func _draw():
 	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
-	for p in platforms:
-		var col = Color.WHITE
-		if p["kind"] == "moving":
-			col = Color(0.6, 0.85, 1.0)
-		if p["kind"] == "breaking":
-			col = Color(1.0, 0.5, 0.5)
-		if p["kind"] == "spring":
-			col = Color(1.0, 0.9, 0.2)
-		draw_rect(Rect2(p["x"], p["y"], p["w"], 10), col)
 	for e in enemies:
 		draw_circle(Vector2(e["x"], e["y"]), 15, Color.PURPLE)
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))

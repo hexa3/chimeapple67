@@ -1,0 +1,15 @@
+extends Node2D
+
+var width = 100
+var kind = "normal"
+var dir = 0
+
+func _draw():
+	var col = Color.WHITE
+	if kind == "moving":
+		col = Color(0.6, 0.85, 1.0)
+	if kind == "breaking":
+		col = Color(1.0, 0.5, 0.5)
+	if kind == "spring":
+		col = Color(1.0, 0.9, 0.2)
+	draw_rect(Rect2(0, 0, width, 10), col)
