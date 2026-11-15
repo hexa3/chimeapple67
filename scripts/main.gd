@@ -77,14 +77,17 @@ func difficulty():
 func make_platform(py):
 	var kind = "normal"
 	var direction = 0
-	var luck = randf()
 	var diff = difficulty()
 	var width = randf_range(80, 120 - 40 * diff)
-	if luck < 0.1:
+	var luck = randf()
+	var spring_chance = 0.10
+	var breaking_chance = spring_chance + 0.08 + 0.17 * diff
+	var moving_chance = breaking_chance + 0.10 + 0.20 * diff
+	if luck < spring_chance:
 		kind = "spring"
-	elif luck < 0.18 + 0.17 * diff + 0.1:
+	elif luck < breaking_chance:
 		kind = "breaking"
-	elif luck < 0.38 + 0.37 * diff + 0.1:
+	elif luck < moving_chance:
 		kind = "moving"
 		direction = 70
 		if randf() < 0.5:
