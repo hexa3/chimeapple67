@@ -12,10 +12,14 @@ func _process(delta):
 	y += velocity_y * delta
 	if y > 700:
 		velocity_y = -720
-	if Input.is_key_pressed(KEY_LEFT):
+	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
 		x -= 330 * delta
-	if Input.is_key_pressed(KEY_RIGHT):
+	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
 		x += 330 * delta
+	if x > 480:
+		x = 0
+	if x < 0:
+		x = 408
 	queue_redraw()
 
 func _draw():
