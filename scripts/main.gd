@@ -40,7 +40,7 @@ func _process(delta):
 	if x > 480:
 		x = 0
 	if x < 0:
-		x = 408
+		x = 480
 	cam_top = min(cam_top, y - 320)
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
