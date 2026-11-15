@@ -132,10 +132,6 @@ func _process(delta):
 		if p.position.y > cam_top + 900:
 			platforms.erase(p)
 			p.queue_free()
-	for e in enemies:
-		e.position.x += e.dir * 60 * delta
-		if e.position.x < 20 or e.position.x > 460:
-			e.dir = -e.dir
 	for e in enemies.duplicate():
 		if e.position.y > cam_top + 900:
 			enemies.erase(e)
