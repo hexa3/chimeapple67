@@ -19,6 +19,7 @@ var high_score = 0
 var enemies = []
 var invincible_time = 0.0
 var next_life = 1000
+var shake = 0.0
 
 func _ready():
 	camera = Camera2D.new()
@@ -65,6 +66,7 @@ func start_game():
 
 func game_over():
 	state = 2
+	shake = 12
 	high_score = max(high_score, score)
 	hud.show_game_over(score, high_score)
 
@@ -107,6 +109,8 @@ func add_enemy(ex, ey):
 	enemies.append(e)
 
 func on_landed(p):
+	if p.kind == "spring":
+		shake = 3
 	if p.kind == "breaking":
 		platforms.erase(p)
 		p.queue_free()
@@ -123,6 +127,8 @@ func _input(event):
 
 func _process(delta):
 	player.active = state == 1
+	shake = max(0, shake - delta * 30)
+	camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake
 	if state != 1:
 		queue_redraw()
 		return
@@ -141,6 +147,7 @@ func _process(delta):
 			lava.position.y = player.position.y + 520
 			invincible_time = 1.8
 			hud.show_message("BOUNCE BACK!")
+			shake = 12
 	cam_top = min(cam_top, player.position.y - 320)
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
@@ -169,12 +176,14 @@ func _process(delta):
 				player.velocity_y = -920
 				score += 200
 				hud.show_message("STOMP! +200")
+				shake = 5
 				break
 			elif invincible_time <= 0:
 				lives -= 1
 				invincible_time = 1.5
 				player.velocity_y = -500
 				hud.show_message("OUCH!")
+				shake = 8
 				if lives <= 0:
 					game_over()
 	hud.set_score(score)
