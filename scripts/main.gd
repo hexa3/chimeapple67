@@ -136,6 +136,27 @@ func _process(delta):
 		queue_redraw()
 		return
 	invincible_time = max(0, invincible_time - delta)
+	check_lava()
+	cam_top = min(cam_top, player.position.y - 320)
+	camera.position = Vector2(240, cam_top + 400)
+	while next_y > cam_top - 400:
+		next_y -= randf_range(65, 100 + 70 * difficulty())
+		make_platform(next_y)
+	lava.position.y -= (45 + 40 * difficulty()) * delta
+	score = max(score, int((700 - player.position.y) / 10))
+	if score >= next_life:
+		next_life += 1000
+		if lives < 5:
+			lives += 1
+			hud.show_message("+1 LIFE!")
+	remove_old()
+	check_enemies()
+	hud.set_score(score)
+	hud.set_lives(lives)
+	player.visible = state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0)
+	queue_redraw()
+
+func check_lava():
 	if player.position.y + Constants.PLAYER_RADIUS > lava.position.y:
 		if invincible_time > 0:
 			player.position.y = lava.position.y - Constants.PLAYER_RADIUS - 2
@@ -150,18 +171,8 @@ func _process(delta):
 			invincible_time = 1.8
 			hud.show_message("BOUNCE BACK!")
 			shake = 12
-	cam_top = min(cam_top, player.position.y - 320)
-	camera.position = Vector2(240, cam_top + 400)
-	while next_y > cam_top - 400:
-		next_y -= randf_range(65, 100 + 70 * difficulty())
-		make_platform(next_y)
-	lava.position.y -= (45 + 40 * difficulty()) * delta
-	score = max(score, int((700 - player.position.y) / 10))
-	if score >= next_life:
-		next_life += 1000
-		if lives < 5:
-			lives += 1
-			hud.show_message("+1 LIFE!")
+
+func remove_old():
 	for p in platforms.duplicate():
 		if p.position.y > cam_top + 900:
 			platforms.erase(p)
@@ -170,6 +181,8 @@ func _process(delta):
 		if e.position.y > cam_top + 900:
 			enemies.erase(e)
 			e.queue_free()
+
+func check_enemies():
 	for e in enemies:
 		if player.position.distance_to(e.position) < 29:
 			if player.velocity_y > 100 and player.position.y < e.position.y - 4:
@@ -188,10 +201,6 @@ func _process(delta):
 				shake = 8
 				if lives <= 0:
 					game_over()
-	hud.set_score(score)
-	hud.set_lives(lives)
-	player.visible = state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0)
-	queue_redraw()
 
 func _draw():
 	var t = clamp(score / 3000.0, 0, 1)
