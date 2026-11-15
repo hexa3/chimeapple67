@@ -36,23 +36,28 @@ func reset():
 		make_platform(0, 650 - i * 90)
 	next_y = 650 - 8 * 90
 
+func difficulty():
+	return clamp(score / 4000.0, 0, 1)
+
 func make_platform(px, py):
 	var kind = "normal"
 	var direction = 0
 	var luck = randf()
+	var diff = difficulty()
+	var width = randf_range(80, 120 - 40 * diff)
 	if luck < 0.1:
 		kind = "spring"
-	elif luck < 0.25:
+	elif luck < 0.18 + 0.17 * diff + 0.1:
 		kind = "breaking"
-	elif luck < 0.45:
+	elif luck < 0.38 + 0.37 * diff + 0.1:
 		kind = "moving"
 		direction = 70
 		if randf() < 0.5:
 			direction = -70
-	var plat_x = randf_range(0, 380)
-	platforms.append({"x": plat_x, "y": py, "w": 100, "kind": kind, "dir": direction})
-	if score > 300 and kind == "normal" and randf() < 0.15:
-		enemies.append({"x": plat_x + 50, "y": py - 60, "dir": 1})
+	var plat_x = randf_range(0, 480 - width)
+	platforms.append({"x": plat_x, "y": py, "w": width, "kind": kind, "dir": direction})
+	if score > 300 and kind == "normal" and randf() < 0.15 + 0.15 * diff:
+		enemies.append({"x": plat_x + width / 2, "y": py - 60, "dir": 1})
 
 func _input(event):
 	if state == 0:
@@ -105,9 +110,9 @@ func _process(delta):
 	cam_top = min(cam_top, y - 320)
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
-		next_y -= randf_range(65, 100)
+		next_y -= randf_range(65, 100 + 70 * difficulty())
 		make_platform(0, next_y)
-	lava_y -= 45 * delta
+	lava_y -= (45 + 40 * difficulty()) * delta
 	score = max(score, int((700 - y) / 10))
 	for p in platforms:
 		if p["kind"] == "moving":
