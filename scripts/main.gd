@@ -156,6 +156,7 @@ func _process(delta):
 	check_enemies()
 	hud.set_score(score)
 	hud.set_lives(lives)
+	player.rot_level = clamp(3 - lives, 0, 2)
 	player.visible = state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0)
 	queue_redraw()
 

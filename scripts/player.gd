@@ -2,12 +2,22 @@ extends Node2D
 
 const Constants = preload("res://scripts/constants.gd")
 
+const APPLES = [
+	preload("res://assets/apple.png"),
+	preload("res://assets/apple_rotten_1.png"),
+	preload("res://assets/apple_rotten_2.png"),
+]
+
 signal landed(platform)
 
 var platforms = []
 var velocity_y = 0
 var old_y = 0
 var active = false
+var rot_level = 0:
+	set(value):
+		rot_level = value
+		queue_redraw()
 
 func _process(delta):
 	if not active:
@@ -32,4 +42,9 @@ func _process(delta):
 		position.x = Constants.WIDTH
 
 func _draw():
-	draw_circle(Vector2.ZERO, Constants.PLAYER_RADIUS, Color.RED)
+	var size = 256 * 0.148
+	var rect = Rect2(-size / 2, -size / 2, size, size)
+	var apple = APPLES[rot_level]
+	draw_texture_rect(apple, rect, false)
+	draw_texture_rect(apple, Rect2(rect.position.x - Constants.WIDTH, rect.position.y, size, size), false)
+	draw_texture_rect(apple, Rect2(rect.position.x + Constants.WIDTH, rect.position.y, size, size), false)
