@@ -8,6 +8,7 @@ var camera
 var cam_top = 0
 var next_y = 650
 var score = 0
+var lava_y = 900
 
 func _ready():
 	camera = Camera2D.new()
@@ -39,6 +40,7 @@ func _process(delta):
 	while next_y > cam_top - 400:
 		next_y -= randf_range(65, 100)
 		platforms.append([randf_range(0, 380), next_y, 100])
+	lava_y -= 45 * delta
 	score = max(score, int((700 - y) / 10))
 	for p in platforms:
 		if p[1] > cam_top + 900:
@@ -49,5 +51,6 @@ func _draw():
 	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
 	for p in platforms:
 		draw_rect(Rect2(p[0], p[1], p[2], 10), Color.WHITE)
+	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_circle(Vector2(x, y), 14, Color.RED)
