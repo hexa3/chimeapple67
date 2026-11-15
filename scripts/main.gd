@@ -1,6 +1,7 @@
 extends Node2D
 
 const Platform = preload("res://scripts/platform.gd")
+const Enemy = preload("res://scripts/enemy.gd")
 const Lava = preload("res://scripts/lava.gd")
 
 var platforms = []
@@ -63,7 +64,7 @@ func make_platform(px, py):
 	var plat_x = randf_range(0, 480 - width)
 	add_platform(plat_x, py, width, kind, direction)
 	if score > 300 and kind == "normal" and randf() < 0.15 + 0.15 * diff:
-		enemies.append({"x": plat_x + width / 2, "y": py - 60, "dir": 1})
+		add_enemy(plat_x + width / 2, py - 60)
 
 func add_platform(px, py, width, kind, direction):
 	var p = Platform.new()
@@ -73,6 +74,12 @@ func add_platform(px, py, width, kind, direction):
 	p.dir = direction
 	add_child(p)
 	platforms.append(p)
+
+func add_enemy(ex, ey):
+	var e = Enemy.new()
+	e.position = Vector2(ex, ey)
+	add_child(e)
+	enemies.append(e)
 
 func _input(event):
 	if state == 0:
@@ -126,16 +133,18 @@ func _process(delta):
 			platforms.erase(p)
 			p.queue_free()
 	for e in enemies:
-		e["x"] += e["dir"] * 60 * delta
-		if e["x"] < 20 or e["x"] > 460:
-			e["dir"] = -e["dir"]
+		e.position.x += e.dir * 60 * delta
+		if e.position.x < 20 or e.position.x > 460:
+			e.dir = -e.dir
 	for e in enemies.duplicate():
-		if e["y"] > cam_top + 900:
+		if e.position.y > cam_top + 900:
 			enemies.erase(e)
+			e.queue_free()
 	for e in enemies:
-		if Vector2(player.position.x, player.position.y).distance_to(Vector2(e["x"], e["y"])) < 29:
-			if player.velocity_y > 100 and player.position.y < e["y"] - 4:
+		if Vector2(player.position.x, player.position.y).distance_to(Vector2(e.position.x, e.position.y)) < 29:
+			if player.velocity_y > 100 and player.position.y < e.position.y - 4:
 				enemies.erase(e)
+				e.queue_free()
 				player.velocity_y = -920
 				score += 200
 				break
@@ -151,8 +160,6 @@ func _process(delta):
 
 func _draw():
 	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
-	for e in enemies:
-		draw_circle(Vector2(e["x"], e["y"]), 15, Color.PURPLE)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 	if state == 0:
