@@ -1,10 +1,8 @@
 extends Node2D
 
-var x = 240
-var y = 300
-var velocity_y = 0
 var platforms = []
 var camera
+var player
 var cam_top = 0
 var next_y = 650
 var score = 0
@@ -18,12 +16,14 @@ var invincible_time = 0.0
 func _ready():
 	camera = Camera2D.new()
 	add_child(camera)
+	player = preload("res://scripts/player.gd").new()
+	add_child(player)
 	reset()
 
 func reset():
-	x = 240
-	y = 300
-	velocity_y = 0
+	player.position.x = 240
+	player.position.y = 300
+	player.velocity_y = 0
 	score = 0
 	lives = 3
 	invincible_time = 0
@@ -75,45 +75,45 @@ func _process(delta):
 		queue_redraw()
 		return
 	invincible_time = max(0, invincible_time - delta)
-	velocity_y += 1400 * delta
-	var old_y = y
-	y += velocity_y * delta
-	if y + 14 > lava_y:
+	player.velocity_y += 1400 * delta
+	var old_y = player.position.y
+	player.position.y += player.velocity_y * delta
+	if player.position.y + 14 > lava_y:
 		if invincible_time > 0:
-			y = lava_y - 16
-			velocity_y = -900
+			player.position.y = lava_y - 16
+			player.velocity_y = -900
 		else:
 			lives -= 1
 			if lives <= 0:
 				state = 2
 				high_score = max(high_score, score)
-			y = lava_y - 16
-			velocity_y = -1350
-			lava_y = y + 520
+			player.position.y = lava_y - 16
+			player.velocity_y = -1350
+			lava_y = player.position.y + 520
 			invincible_time = 1.8
 	for p in platforms:
-		if velocity_y > 0 and old_y <= p["y"] and y >= p["y"] and x > p["x"] and x < p["x"] + p["w"]:
-			velocity_y = -720
+		if player.velocity_y > 0 and old_y <= p["y"] and player.position.y >= p["y"] and player.position.x > p["x"] and player.position.x < p["x"] + p["w"]:
+			player.velocity_y = -720
 			if p["kind"] == "spring":
-				velocity_y = -1150
+				player.velocity_y = -1150
 			if p["kind"] == "breaking":
 				platforms.erase(p)
 				break
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
-		x -= 330 * delta
+		player.position.x -= 330 * delta
 	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
-		x += 330 * delta
-	if x > 480:
-		x = 0
-	if x < 0:
-		x = 480
-	cam_top = min(cam_top, y - 320)
+		player.position.x += 330 * delta
+	if player.position.x > 480:
+		player.position.x = 0
+	if player.position.x < 0:
+		player.position.x = 480
+	cam_top = min(cam_top, player.position.y - 320)
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
 		next_y -= randf_range(65, 100 + 70 * difficulty())
 		make_platform(0, next_y)
 	lava_y -= (45 + 40 * difficulty()) * delta
-	score = max(score, int((700 - y) / 10))
+	score = max(score, int((700 - player.position.y) / 10))
 	for p in platforms:
 		if p["kind"] == "moving":
 			p["x"] += p["dir"] * delta
@@ -130,19 +130,20 @@ func _process(delta):
 		if e["y"] > cam_top + 900:
 			enemies.erase(e)
 	for e in enemies:
-		if Vector2(x, y).distance_to(Vector2(e["x"], e["y"])) < 29:
-			if velocity_y > 100 and y < e["y"] - 4:
+		if Vector2(player.position.x, player.position.y).distance_to(Vector2(e["x"], e["y"])) < 29:
+			if player.velocity_y > 100 and player.position.y < e["y"] - 4:
 				enemies.erase(e)
-				velocity_y = -920
+				player.velocity_y = -920
 				score += 200
 				break
 			elif invincible_time <= 0:
 				lives -= 1
 				invincible_time = 1.5
-				velocity_y = -500
+				player.velocity_y = -500
 				if lives <= 0:
 					state = 2
 					high_score = max(high_score, score)
+	player.visible = state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0)
 	queue_redraw()
 
 func _draw():
@@ -161,8 +162,6 @@ func _draw():
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-	if state != 2 and (invincible_time <= 0 or int(Time.get_ticks_msec() / 50) % 2 == 0):
-		draw_circle(Vector2(x, y), 14, Color.RED)
 	if state == 0:
 		draw_string(ThemeDB.fallback_font, Vector2(90, cam_top + 300), "BOUNCE BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
 		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 350), "click or space to start", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
