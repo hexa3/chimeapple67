@@ -1,6 +1,7 @@
 extends Node2D
 
 const Platform = preload("res://scripts/platform.gd")
+const Lava = preload("res://scripts/lava.gd")
 
 var platforms = []
 var camera
@@ -8,7 +9,7 @@ var player
 var cam_top = 0
 var next_y = 650
 var score = 0
-var lava_y = 900
+var lava
 var lives = 3
 var state = 0
 var high_score = 0
@@ -18,6 +19,8 @@ var invincible_time = 0.0
 func _ready():
 	camera = Camera2D.new()
 	add_child(camera)
+	lava = Lava.new()
+	add_child(lava)
 	player = preload("res://scripts/player.gd").new()
 	add_child(player)
 	reset()
@@ -30,7 +33,7 @@ func reset():
 	score = 0
 	lives = 3
 	invincible_time = 0
-	lava_y = 900
+	lava.position.y = 900
 	cam_top = 0
 	platforms.clear()
 	enemies.clear()
@@ -89,18 +92,18 @@ func _process(delta):
 		return
 	invincible_time = max(0, invincible_time - delta)
 	var old_y = player.old_y
-	if player.position.y + 14 > lava_y:
+	if player.position.y + 14 > lava.position.y:
 		if invincible_time > 0:
-			player.position.y = lava_y - 16
+			player.position.y = lava.position.y - 16
 			player.velocity_y = -900
 		else:
 			lives -= 1
 			if lives <= 0:
 				state = 2
 				high_score = max(high_score, score)
-			player.position.y = lava_y - 16
+			player.position.y = lava.position.y - 16
 			player.velocity_y = -1350
-			lava_y = player.position.y + 520
+			lava.position.y = player.position.y + 520
 			invincible_time = 1.8
 	for p in platforms:
 		if player.velocity_y > 0 and old_y <= p.position.y and player.position.y >= p.position.y and player.position.x > p.position.x and player.position.x < p.position.x + p.width:
@@ -116,7 +119,7 @@ func _process(delta):
 	while next_y > cam_top - 400:
 		next_y -= randf_range(65, 100 + 70 * difficulty())
 		make_platform(0, next_y)
-	lava_y -= (45 + 40 * difficulty()) * delta
+	lava.position.y -= (45 + 40 * difficulty()) * delta
 	score = max(score, int((700 - player.position.y) / 10))
 	for p in platforms.duplicate():
 		if p.position.y > cam_top + 900:
@@ -150,7 +153,6 @@ func _draw():
 	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
 	for e in enemies:
 		draw_circle(Vector2(e["x"], e["y"]), 15, Color.PURPLE)
-	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 	if state == 0:
