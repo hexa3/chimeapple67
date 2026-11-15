@@ -24,6 +24,8 @@ func _ready():
 	add_child(lava)
 	player = preload("res://scripts/player.gd").new()
 	add_child(player)
+	player.platforms = platforms
+	player.landed.connect(on_landed)
 	reset()
 
 func reset():
@@ -81,6 +83,11 @@ func add_enemy(ex, ey):
 	add_child(e)
 	enemies.append(e)
 
+func on_landed(p):
+	if p.kind == "breaking":
+		platforms.erase(p)
+		p.queue_free()
+
 func _input(event):
 	if state == 0:
 		if event is InputEventMouseButton and event.pressed:
@@ -112,15 +119,6 @@ func _process(delta):
 			player.velocity_y = -1350
 			lava.position.y = player.position.y + 520
 			invincible_time = 1.8
-	for p in platforms:
-		if player.velocity_y > 0 and old_y <= p.position.y and player.position.y >= p.position.y and player.position.x > p.position.x and player.position.x < p.position.x + p.width:
-			player.velocity_y = -720
-			if p.kind == "spring":
-				player.velocity_y = -1150
-			if p.kind == "breaking":
-				platforms.erase(p)
-				p.queue_free()
-				break
 	cam_top = min(cam_top, player.position.y - 320)
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
