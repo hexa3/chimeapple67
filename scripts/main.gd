@@ -53,7 +53,7 @@ func reset():
 	enemies.clear()
 	add_platform(0, 700, 480, "normal", 0)
 	for i in 8:
-		make_platform(0, 650 - i * 90)
+		make_platform(650 - i * 90)
 	next_y = 650 - 8 * 90
 	hud.set_score(0)
 	hud.set_lives(3)
@@ -73,7 +73,7 @@ func game_over():
 func difficulty():
 	return clamp(score / 4000.0, 0, 1)
 
-func make_platform(px, py):
+func make_platform(py):
 	var kind = "normal"
 	var direction = 0
 	var luck = randf()
@@ -135,7 +135,6 @@ func _process(delta):
 		queue_redraw()
 		return
 	invincible_time = max(0, invincible_time - delta)
-	var old_y = player.old_y
 	if player.position.y + 14 > lava.position.y:
 		if invincible_time > 0:
 			player.position.y = lava.position.y - 16
@@ -154,7 +153,7 @@ func _process(delta):
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
 		next_y -= randf_range(65, 100 + 70 * difficulty())
-		make_platform(0, next_y)
+		make_platform(next_y)
 	lava.position.y -= (45 + 40 * difficulty()) * delta
 	score = max(score, int((700 - player.position.y) / 10))
 	if score >= next_life:
@@ -171,7 +170,7 @@ func _process(delta):
 			enemies.erase(e)
 			e.queue_free()
 	for e in enemies:
-		if Vector2(player.position.x, player.position.y).distance_to(Vector2(e.position.x, e.position.y)) < 29:
+		if player.position.distance_to(e.position) < 29:
 			if player.velocity_y > 100 and player.position.y < e.position.y - 4:
 				enemies.erase(e)
 				e.queue_free()
