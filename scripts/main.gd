@@ -42,6 +42,10 @@ func reset():
 	invincible_time = 0
 	lava.position.y = 900
 	cam_top = 0
+	for p in platforms:
+		p.queue_free()
+	for e in enemies:
+		e.queue_free()
 	platforms.clear()
 	enemies.clear()
 	add_platform(0, 700, 480, "normal", 0)
