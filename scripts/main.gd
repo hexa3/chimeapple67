@@ -18,6 +18,7 @@ var state = 0
 var high_score = 0
 var enemies = []
 var invincible_time = 0.0
+var next_life = 1000
 
 func _ready():
 	camera = Camera2D.new()
@@ -40,6 +41,7 @@ func reset():
 	score = 0
 	lives = 3
 	invincible_time = 0
+	next_life = 1000
 	lava.position.y = 900
 	cam_top = 0
 	for p in platforms:
@@ -144,6 +146,11 @@ func _process(delta):
 		make_platform(0, next_y)
 	lava.position.y -= (45 + 40 * difficulty()) * delta
 	score = max(score, int((700 - player.position.y) / 10))
+	if score >= next_life:
+		next_life += 1000
+		if lives < 5:
+			lives += 1
+			hud.show_message("+1 LIFE!")
 	for p in platforms.duplicate():
 		if p.position.y > cam_top + 900:
 			platforms.erase(p)

@@ -6,6 +6,7 @@ var title_stuff = []
 var over_stuff = []
 var over_score
 var over_best
+var msg
 
 func _ready():
 	score_label = Label.new()
@@ -24,7 +25,17 @@ func _ready():
 	over_stuff.append(over_score)
 	over_stuff.append(over_best)
 	over_stuff.append(big_label("click to play again", 440, 18))
+	msg = big_label("", 150, 28)
+	msg.modulate.a = 0
 	show_title()
+
+func show_message(t):
+	msg.text = t
+	msg.position.y = 150
+	msg.modulate.a = 1
+	var tw = create_tween()
+	tw.tween_property(msg, "position:y", 122, 1.4)
+	tw.parallel().tween_property(msg, "modulate:a", 0.0, 0.5).set_delay(0.9)
 
 func big_label(t, y, size):
 	var l = Label.new()
