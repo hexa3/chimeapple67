@@ -118,11 +118,6 @@ func _process(delta):
 		make_platform(0, next_y)
 	lava_y -= (45 + 40 * difficulty()) * delta
 	score = max(score, int((700 - player.position.y) / 10))
-	for p in platforms:
-		if p.kind == "moving":
-			p.position.x += p.dir * delta
-			if p.position.x < 0 or p.position.x + p.width > 480:
-				p.dir = -p.dir
 	for p in platforms.duplicate():
 		if p.position.y > cam_top + 900:
 			platforms.erase(p)

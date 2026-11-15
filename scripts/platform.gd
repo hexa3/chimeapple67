@@ -4,6 +4,12 @@ var width = 100
 var kind = "normal"
 var dir = 0
 
+func _process(delta):
+	if kind == "moving":
+		position.x += dir * delta
+		if position.x < 0 or position.x + width > 480:
+			dir = -dir
+
 func _draw():
 	var col = Color.WHITE
 	if kind == "moving":
