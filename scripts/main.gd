@@ -41,6 +41,9 @@ func _input(event):
 			state = 1
 		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
 			state = 1
+	elif state == 2:
+		if event is InputEventMouseButton and event.pressed:
+			get_tree().reload_current_scene()
 
 func _process(delta):
 	if state != 1:
@@ -52,7 +55,7 @@ func _process(delta):
 	if y + 14 > lava_y:
 		lives -= 1
 		if lives <= 0:
-			get_tree().reload_current_scene()
+			state = 2
 		y = lava_y - 16
 		velocity_y = -1350
 		lava_y = y + 520
@@ -103,7 +106,11 @@ func _draw():
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-	draw_circle(Vector2(x, y), 14, Color.RED)
+	if state != 2:
+		draw_circle(Vector2(x, y), 14, Color.RED)
 	if state == 0:
 		draw_string(ThemeDB.fallback_font, Vector2(90, cam_top + 300), "BOUNCE BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
 		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 350), "click or space to start", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
+	if state == 2:
+		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 300), "GAME OVER", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
+		draw_string(ThemeDB.fallback_font, Vector2(150, cam_top + 350), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
