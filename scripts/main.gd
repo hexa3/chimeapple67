@@ -124,6 +124,8 @@ func _input(event):
 	elif state == 2:
 		if event is InputEventMouseButton and event.pressed:
 			start_game()
+		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
+			start_game()
 
 func _process(delta):
 	player.active = state == 1

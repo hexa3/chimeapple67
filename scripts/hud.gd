@@ -24,7 +24,7 @@ func _ready():
 	over_best = big_label("", 395, 20)
 	over_stuff.append(over_score)
 	over_stuff.append(over_best)
-	over_stuff.append(big_label("click to play again", 440, 18))
+	over_stuff.append(big_label("click or space to play again", 440, 18))
 	msg = big_label("", 150, 28)
 	msg.modulate.a = 0
 	show_title()
