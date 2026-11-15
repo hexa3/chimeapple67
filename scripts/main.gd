@@ -9,6 +9,7 @@ var cam_top = 0
 var next_y = 650
 var score = 0
 var lava_y = 900
+var lives = 3
 
 func _ready():
 	camera = Camera2D.new()
@@ -23,7 +24,12 @@ func _process(delta):
 	var old_y = y
 	y += velocity_y * delta
 	if y + 14 > lava_y:
-		get_tree().reload_current_scene()
+		lives -= 1
+		if lives <= 0:
+			get_tree().reload_current_scene()
+		y = lava_y - 16
+		velocity_y = -1350
+		lava_y = y + 520
 	for p in platforms:
 		if velocity_y > 0 and old_y <= p[1] and y >= p[1] and x > p[0] and x < p[0] + p[2]:
 			velocity_y = -720
@@ -53,4 +59,5 @@ func _draw():
 		draw_rect(Rect2(p[0], p[1], p[2], 10), Color.WHITE)
 	draw_rect(Rect2(0, lava_y, 480, 1000), Color("e63946"))
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 	draw_circle(Vector2(x, y), 14, Color.RED)
