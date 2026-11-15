@@ -16,19 +16,23 @@ func _ready():
 	add_child(camera)
 	platforms.append({"x": 0, "y": 700, "w": 480, "kind": "normal", "dir": 0})
 	for i in 8:
-		var kind = "normal"
-		var direction = 0
-		if randf() < 0.2:
-			kind = "moving"
-			direction = 70
-			if randf() < 0.5:
-				direction = -70
-		if randf() < 0.15:
-			kind = "breaking"
-		if randf() < 0.1:
-			kind = "spring"
-		platforms.append({"x": randf_range(0, 380), "y": 650 - i * 90, "w": 100, "kind": kind, "dir": direction})
+		make_platform(0, 650 - i * 90)
 	next_y = 650 - 8 * 90
+
+func make_platform(px, py):
+	var kind = "normal"
+	var direction = 0
+	var luck = randf()
+	if luck < 0.1:
+		kind = "spring"
+	elif luck < 0.25:
+		kind = "breaking"
+	elif luck < 0.45:
+		kind = "moving"
+		direction = 70
+		if randf() < 0.5:
+			direction = -70
+	platforms.append({"x": randf_range(0, 380), "y": py, "w": 100, "kind": kind, "dir": direction})
 
 func _process(delta):
 	velocity_y += 1400 * delta
@@ -48,6 +52,7 @@ func _process(delta):
 				velocity_y = -1150
 			if p["kind"] == "breaking":
 				platforms.erase(p)
+				break
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
 		x -= 330 * delta
 	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
@@ -60,18 +65,7 @@ func _process(delta):
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
 		next_y -= randf_range(65, 100)
-		var kind = "normal"
-		var direction = 0
-		if randf() < 0.2:
-			kind = "moving"
-			direction = 70
-			if randf() < 0.5:
-				direction = -70
-		if randf() < 0.15:
-			kind = "breaking"
-		if randf() < 0.1:
-			kind = "spring"
-		platforms.append({"x": randf_range(0, 380), "y": next_y, "w": 100, "kind": kind, "dir": direction})
+		make_platform(0, next_y)
 	lava_y -= 45 * delta
 	score = max(score, int((700 - y) / 10))
 	for p in platforms:
@@ -79,7 +73,7 @@ func _process(delta):
 			p["x"] += p["dir"] * delta
 			if p["x"] < 0 or p["x"] + p["w"] > 480:
 				p["dir"] = -p["dir"]
-	for p in platforms:
+	for p in platforms.duplicate():
 		if p["y"] > cam_top + 900:
 			platforms.erase(p)
 	queue_redraw()
