@@ -10,6 +10,7 @@ var next_y = 650
 var score = 0
 var lava_y = 900
 var lives = 3
+var state = 0
 
 func _ready():
 	camera = Camera2D.new()
@@ -34,7 +35,17 @@ func make_platform(px, py):
 			direction = -70
 	platforms.append({"x": randf_range(0, 380), "y": py, "w": 100, "kind": kind, "dir": direction})
 
+func _input(event):
+	if state == 0:
+		if event is InputEventMouseButton and event.pressed:
+			state = 1
+		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
+			state = 1
+
 func _process(delta):
+	if state != 1:
+		queue_redraw()
+		return
 	velocity_y += 1400 * delta
 	var old_y = y
 	y += velocity_y * delta
@@ -93,3 +104,6 @@ func _draw():
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 30), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
 	draw_string(ThemeDB.fallback_font, Vector2(10, cam_top + 60), "lives: " + str(lives), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
 	draw_circle(Vector2(x, y), 14, Color.RED)
+	if state == 0:
+		draw_string(ThemeDB.fallback_font, Vector2(90, cam_top + 300), "BOUNCE BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
+		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 350), "click or space to start", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
