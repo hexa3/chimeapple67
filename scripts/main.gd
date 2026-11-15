@@ -55,9 +55,15 @@ func reset():
 	hud.set_score(0)
 	hud.set_lives(3)
 
+func start_game():
+	reset()
+	state = 1
+	hud.show_playing()
+
 func game_over():
 	state = 2
 	high_score = max(high_score, score)
+	hud.show_game_over(score, high_score)
 
 func difficulty():
 	return clamp(score / 4000.0, 0, 1)
@@ -105,13 +111,12 @@ func on_landed(p):
 func _input(event):
 	if state == 0:
 		if event is InputEventMouseButton and event.pressed:
-			state = 1
+			start_game()
 		if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
-			state = 1
+			start_game()
 	elif state == 2:
 		if event is InputEventMouseButton and event.pressed:
-			reset()
-			state = 1
+			start_game()
 
 func _process(delta):
 	player.active = state == 1
@@ -168,10 +173,3 @@ func _process(delta):
 
 func _draw():
 	draw_rect(Rect2(0, cam_top, 480, 800), Color(0.05, 0.1, 0.08))
-	if state == 0:
-		draw_string(ThemeDB.fallback_font, Vector2(90, cam_top + 300), "BOUNCE BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
-		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 350), "click or space to start", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
-	if state == 2:
-		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 300), "GAME OVER", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
-		draw_string(ThemeDB.fallback_font, Vector2(150, cam_top + 350), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
-		draw_string(ThemeDB.fallback_font, Vector2(150, cam_top + 390), "best " + str(high_score), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
