@@ -1,4 +1,3 @@
-class_name Constants
 extends RefCounted
 
 const WIDTH = 480

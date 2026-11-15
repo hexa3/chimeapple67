@@ -1,5 +1,6 @@
 extends Node2D
 
+const Constants = preload("res://scripts/constants.gd")
 const Platform = preload("res://scripts/platform.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Hud = preload("res://scripts/hud.gd")
@@ -51,7 +52,7 @@ func reset():
 		e.queue_free()
 	platforms.clear()
 	enemies.clear()
-	add_platform(0, 700, 480, "normal", 0)
+	add_platform(0, 700, Constants.WIDTH, "normal", 0)
 	for i in 8:
 		make_platform(650 - i * 90)
 	next_y = 650 - 8 * 90
@@ -88,7 +89,7 @@ func make_platform(py):
 		direction = 70
 		if randf() < 0.5:
 			direction = -70
-	var plat_x = randf_range(0, 480 - width)
+	var plat_x = randf_range(0, Constants.WIDTH - width)
 	add_platform(plat_x, py, width, kind, direction)
 	if score > 300 and kind == "normal" and randf() < 0.15 + 0.15 * diff:
 		add_enemy(plat_x + width / 2, py - 60)
@@ -135,15 +136,15 @@ func _process(delta):
 		queue_redraw()
 		return
 	invincible_time = max(0, invincible_time - delta)
-	if player.position.y + 14 > lava.position.y:
+	if player.position.y + Constants.PLAYER_RADIUS > lava.position.y:
 		if invincible_time > 0:
-			player.position.y = lava.position.y - 16
+			player.position.y = lava.position.y - Constants.PLAYER_RADIUS - 2
 			player.velocity_y = -900
 		else:
 			lives -= 1
 			if lives <= 0:
 				game_over()
-			player.position.y = lava.position.y - 16
+			player.position.y = lava.position.y - Constants.PLAYER_RADIUS - 2
 			player.velocity_y = -1350
 			lava.position.y = player.position.y + 520
 			invincible_time = 1.8
@@ -194,4 +195,4 @@ func _process(delta):
 
 func _draw():
 	var t = clamp(score / 3000.0, 0, 1)
-	draw_rect(Rect2(0, cam_top - 20, 480, 840), Color(0.05, 0.1, 0.08).lerp(Color(0.1, 0.09, 0.2), t))
+	draw_rect(Rect2(0, cam_top - 20, Constants.WIDTH, 840), Color(0.05, 0.1, 0.08).lerp(Color(0.1, 0.09, 0.2), t))

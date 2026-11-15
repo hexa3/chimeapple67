@@ -1,5 +1,7 @@
 extends Node2D
 
+const Constants = preload("res://scripts/constants.gd")
+
 var width = 100
 var kind = "normal"
 var dir = 0
@@ -7,7 +9,7 @@ var dir = 0
 func _process(delta):
 	if kind == "moving":
 		position.x += dir * delta
-		if position.x < 0 or position.x + width > 480:
+		if position.x < 0 or position.x + width > Constants.WIDTH:
 			dir = -dir
 
 func _draw():

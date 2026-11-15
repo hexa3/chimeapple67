@@ -1,5 +1,7 @@
 extends Node2D
 
+const Constants = preload("res://scripts/constants.gd")
+
 signal landed(platform)
 
 var platforms = []
@@ -10,24 +12,24 @@ var active = false
 func _process(delta):
 	if not active:
 		return
-	velocity_y += 1400 * delta
+	velocity_y += Constants.GRAVITY * delta
 	old_y = position.y
 	position.y += velocity_y * delta
 	for p in platforms:
 		if velocity_y > 0 and old_y <= p.position.y and position.y >= p.position.y and position.x > p.position.x and position.x < p.position.x + p.width:
-			velocity_y = -720
+			velocity_y = Constants.BOUNCE
 			if p.kind == "spring":
-				velocity_y = -1150
+				velocity_y = Constants.SPRING
 			landed.emit(p)
 			break
 	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
-		position.x -= 330 * delta
+		position.x -= Constants.MOVE_SPEED * delta
 	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
-		position.x += 330 * delta
-	if position.x > 480:
+		position.x += Constants.MOVE_SPEED * delta
+	if position.x > Constants.WIDTH:
 		position.x = 0
 	if position.x < 0:
-		position.x = 480
+		position.x = Constants.WIDTH
 
 func _draw():
-	draw_circle(Vector2.ZERO, 14, Color.RED)
+	draw_circle(Vector2.ZERO, Constants.PLAYER_RADIUS, Color.RED)
