@@ -11,10 +11,22 @@ var score = 0
 var lava_y = 900
 var lives = 3
 var state = 0
+var high_score = 0
 
 func _ready():
 	camera = Camera2D.new()
 	add_child(camera)
+	reset()
+
+func reset():
+	x = 240
+	y = 300
+	velocity_y = 0
+	score = 0
+	lives = 3
+	lava_y = 900
+	cam_top = 0
+	platforms.clear()
 	platforms.append({"x": 0, "y": 700, "w": 480, "kind": "normal", "dir": 0})
 	for i in 8:
 		make_platform(0, 650 - i * 90)
@@ -43,7 +55,8 @@ func _input(event):
 			state = 1
 	elif state == 2:
 		if event is InputEventMouseButton and event.pressed:
-			get_tree().reload_current_scene()
+			reset()
+			state = 1
 
 func _process(delta):
 	if state != 1:
@@ -56,6 +69,7 @@ func _process(delta):
 		lives -= 1
 		if lives <= 0:
 			state = 2
+			high_score = max(high_score, score)
 		y = lava_y - 16
 		velocity_y = -1350
 		lava_y = y + 520
@@ -114,3 +128,4 @@ func _draw():
 	if state == 2:
 		draw_string(ThemeDB.fallback_font, Vector2(110, cam_top + 300), "GAME OVER", HORIZONTAL_ALIGNMENT_LEFT, -1, 40)
 		draw_string(ThemeDB.fallback_font, Vector2(150, cam_top + 350), str(score) + " m", HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
+		draw_string(ThemeDB.fallback_font, Vector2(150, cam_top + 390), "best " + str(high_score), HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
