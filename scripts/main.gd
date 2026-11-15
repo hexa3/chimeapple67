@@ -65,6 +65,7 @@ func reset():
 		make_platform(650 - i * 90)
 	next_y = 650 - 8 * 90
 	hud.set_score(0)
+	hud.set_best(high_score)
 	hud.set_lives(3)
 
 func start_game():
@@ -78,6 +79,7 @@ func game_over():
 	state = 2
 	shake = 12
 	high_score = max(high_score, score)
+	hud.set_best(high_score)
 	hud.show_game_over(score, high_score)
 	sounds.play("game_over")
 
