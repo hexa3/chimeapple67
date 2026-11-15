@@ -61,6 +61,7 @@ func start_game():
 	reset()
 	state = 1
 	hud.show_playing()
+	hud.show_message("BOUNCE!")
 
 func game_over():
 	state = 2
@@ -139,6 +140,7 @@ func _process(delta):
 			player.velocity_y = -1350
 			lava.position.y = player.position.y + 520
 			invincible_time = 1.8
+			hud.show_message("BOUNCE BACK!")
 	cam_top = min(cam_top, player.position.y - 320)
 	camera.position = Vector2(240, cam_top + 400)
 	while next_y > cam_top - 400:
@@ -166,11 +168,13 @@ func _process(delta):
 				e.queue_free()
 				player.velocity_y = -920
 				score += 200
+				hud.show_message("STOMP! +200")
 				break
 			elif invincible_time <= 0:
 				lives -= 1
 				invincible_time = 1.5
 				player.velocity_y = -500
+				hud.show_message("OUCH!")
 				if lives <= 0:
 					game_over()
 	hud.set_score(score)
